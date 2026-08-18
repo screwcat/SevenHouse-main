@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.house.xxl.dao.AlcoholsMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.house.xxl.model.Alcohols">
+        <id column="alco_id" property="alcoId" />
+        <result column="alco_number" property="alcoNumber" />
+        <result column="name" property="name" />
+        <result column="img_url" property="imgUrl" />
+        <result column="alco_origin" property="alcoOrigin" />
+        <result column="alco_supplier" property="alcoSupplier" />
+        <result column="alco_type" property="alcoType" />
+        <result column="alco_type_name" property="alcoTypeName" />
+        <result column="alco_dec" property="alcoDec" />
+        <result column="alco_profit" property="alcoProfit" />
+        <result column="alco_cap" property="alcoCap" />
+        <result column="alco_originprice" property="alcoOriginprice" />
+        <result column="alco_status" property="alcoStatus" />
+        <result column="alco_remarks" property="alcoRemarks" />
+        <result column="time" property="time" />
+        <result column="update_time" property="updateTime" />
+        <collection property="alcoholsSkuList" select="selectSkuInfo" column="{alcoId=alco_id}"/>
+    </resultMap>
+
+    <resultMap id="ClassifysGoodsInfoDTO" type="com.house.xxl.dto.ClassifysGoodsInfoDTO">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <collection property="goods" select="selectGoodsInfo" column="{alcoType=id}"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        alco_id, alco_number, name, imgUrl, alco_origin, alco_supplier, alco_type, alco_dec, alco_profit, alco_cap, alco_originprice, alco_status, alco_remarks, time, update_time
+    </sql>
+    <select id="getClassifyGoods" resultMap="ClassifysGoodsInfoDTO">
+        SELECT id,name FROM category
+    </select>
+
+    <select id="selectGoodsInfo" resultMap="BaseResultMap">
+        SELECT alco_id,alco_number,name,img_url,alco_origin,alco_supplier,alco_type,alco_type_name,alco_dec,alco_profit,alco_cap,alco_originprice,alco_status,alco_remarks,time,update_time
+            FROM alcohols WHERE alco_status = 0
+            AND alco_type=#{alcoType}
+    </select>
+
+    <select id="selectSkuInfo" resultType="com.house.xxl.model.AlcoholsSku">
+        SELECT id,alco_id,sku_cap,sku_sellprice,sku_stock,sku_status,create_time,update_time
+        FROM alcohols_sku
+        WHERE alco_id=#{alcoId}
+    </select>
+
+</mapper>
